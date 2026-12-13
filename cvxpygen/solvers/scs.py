@@ -7,7 +7,6 @@ import os
 import shutil
 
 import numpy as np
-import scipy.sparse as spa
 
 from cvxpygen.solvers import SolverInterface
 from cvxpygen import utils
@@ -138,36 +137,6 @@ class SCSInterface(SolverInterface):
 
     def generate_code(self, configuration, code_dir, solver_code_dir, cvxpygen_directory,
                       canon, gradient, prefix) -> None:
-
-        # check if P is upper triangular
-        parameter_canon = canon.parameter_canon
-        if 'P' in parameter_canon.p and parameter_canon.p['P'] is not None:
-
-            P_mat = parameter_canon.p['P']
-            P_map = parameter_canon.p_id_to_mapping['P']
-
-            if spa.tril(P_mat, -1).data.size > 0:
-
-                P_mat_row, P_mat_col = P_mat.tocoo().coords
-
-                num_rows = len(P_mat_row)
-
-                rows_to_delete = []
-
-                for idx in range(num_rows):
-                    row = P_mat_row[idx]
-                    col = P_mat_col[idx]
-
-
-                    if(row > col): # this means that we are in the lower triangular 
-                        
-                        rows_to_delete.append(idx)
-
-                P_map = np.delete(P_map.toarray(), rows_to_delete, axis = 0)
-                P_map = spa.csr_matrix(P_map)
-                
-                parameter_canon.p_id_to_mapping['P'] = P_map
-                parameter_canon.p['P'] = spa.triu(P_mat, format='csc')
 
         # copy sources
         if os.path.isdir(solver_code_dir):

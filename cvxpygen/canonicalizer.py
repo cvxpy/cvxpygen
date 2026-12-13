@@ -418,7 +418,7 @@ class Canonicalizer:
 
         return Canon(pvi, canon_first.dual_variable_info, canon_first.parameter_info, pc)
 
-        # ── static helpers ────────────────────────────────────────────────────────
+    # ── static helpers ────────────────────────────────────────────────────────
         
     @staticmethod
     def _trim_hess(parameter_canon, hess_name) -> None:

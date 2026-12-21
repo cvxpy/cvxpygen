@@ -1260,7 +1260,7 @@ def write_module_def(f, config, variable_info, dual_variable_info, parameter_inf
     #    f.write('    CPG_Info_cpp.time = 1.0 * (ASA_end - ASA_start) / CLOCKS_PER_SEC / 1000;\n')
     if config.gradient:
         if config.explicit:
-            f.write(f'    CPG_Info_cpp.region = pdaqp_active_region;\n')
+            f.write(f'    CPG_Info_cpp.region = pdaqp_feedback_offset;\n')
         else:
             f.write(f'    for(i=0; i<{gradient_interface.n_var}; i++) {{\n')
             f.write(f'        CPG_Info_cpp.gradient_primal[i] = {f"gradient_{config.prefix}" if config.gradient_two_stage else ""}sol_x[i];\n')
@@ -1294,7 +1294,7 @@ def write_module_def(f, config, variable_info, dual_variable_info, parameter_inf
         f.write('    // Set solution in canonical form for gradient computation\n')
         f.write('    if (use_sol) {\n')
         if config.explicit:
-            f.write(f'        pdaqp_active_region = region;\n')
+            f.write(f'        pdaqp_feedback_offset = region;\n')
         else:
             f.write(f'        for(i=0; i<{gradient_interface.n_var}; i++) {{\n')
             f.write(f'            {f"gradient_{config.prefix}" if config.gradient_two_stage else ""}sol_x[i] = CPG_GSol_cpp.primal[i];\n')

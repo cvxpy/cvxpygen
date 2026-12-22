@@ -31,7 +31,10 @@ def get_param_value(param):
     elif param.attributes["diag"]:
         return list(np.diag(param.value))
     elif getattr(param, '_has_dim_reducing_attr', False):
-        return list(param.value_sparse.data)
+      if getattr(param, 'sparse_idx', None) is not None:
+          return list(param.value_sparse.data)
+      i, j = np.triu_indices(param.shape[0])
+      return list(param.value[i, j])
     else:
         return list(param.value.flatten(order="F"))
 

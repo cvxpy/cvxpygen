@@ -119,6 +119,16 @@ class Canonicalizer:
             for i, user_p_name in enumerate(parameter_info.names)
         }
 
+        # solver to trim and the respective Hess matrix name in the interface
+        solvers_to_trim_hess = { 'OSQP' : 'P',
+                                 'SCS' : 'P', 
+                                 'CLARABEL' : 'P',
+                                 'QOCO' : 'P',
+                                 'QOCOGEN' : 'P'}
+        solver_name = solver_interface.solver_name 
+        if(solver_name in solvers_to_trim_hess):
+            self._trim_hess(parameter_canon, hess_name = solvers_to_trim_hess[solver_name])
+
         return Canon(prim_variable_info, dual_variable_info, parameter_info, parameter_canon), solver_interface
 
     def _get_primal_variable_info(self, problem, inverse_data, chain) -> PrimalVariableInfo:
@@ -333,6 +343,7 @@ class Canonicalizer:
                 parameter_canon.p_id_to_size[p_id] = 0
 
         parameter_canon.is_maximization = isinstance(problem.objective, Maximize)
+       
         return adjacency, parameter_canon, canon_p_ids
 
     def _get_osqp_problem(self, canon_osqp) -> cp.Problem:
@@ -408,6 +419,38 @@ class Canonicalizer:
         return Canon(pvi, canon_first.dual_variable_info, canon_first.parameter_info, pc)
 
     # ── static helpers ────────────────────────────────────────────────────────
+        
+    @staticmethod
+    def _trim_hess(parameter_canon, hess_name) -> None:
+
+        # check if H (hessian) is upper triangular
+        if hess_name in parameter_canon.p and parameter_canon.p[hess_name] is not None:
+
+            H_mat = parameter_canon.p[hess_name]
+            H_map = parameter_canon.p_id_to_mapping[hess_name]
+
+            if sparse.tril(H_mat, -1).data.size > 0:
+
+                H_mat_row, H_mat_col = H_mat.tocoo().coords
+
+                num_rows = len(H_mat_row)
+
+                rows_to_delete = []
+
+                for idx in range(num_rows):
+                    row = H_mat_row[idx]
+                    col = H_mat_col[idx]
+
+                    if(row > col): # this means that we are in the lower triangular 
+                        
+                        rows_to_delete.append(idx)
+
+                H_map = np.delete(H_map.toarray(), rows_to_delete, axis = 0)
+                H_map = sparse.csr_matrix(H_map)
+                
+                parameter_canon.p_id_to_mapping[hess_name] = H_map
+                parameter_canon.p[hess_name] = sparse.triu(H_mat, format='csc')
+
 
     @staticmethod
     def _create_constant_map(n, m, val):

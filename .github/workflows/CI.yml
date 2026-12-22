@@ -67,13 +67,13 @@ jobs:
       if: runner.os == 'Linux'
       run: |
         cd tests
-        python -m pytest test_readme.py test_invalid_input.py test_E2E_LP.py test_E2E_QP.py test_E2E_SOCP.py test_explicit.py test_diff.py
+        python -m pytest --ignore=test_unsupported_solvers.py
 
     - name: Test with pytest (macOS)
       if: runner.os == 'macOS'
       run: |
         cd tests
-        python -m pytest test_readme.py test_invalid_input.py test_E2E_LP.py test_E2E_QP.py test_E2E_SOCP.py test_explicit.py
+        python -m pytest --ignore=test_unsupported_solvers.py --ignore=test_diff.py
 
     - name: Test with pytest (Windows)
       if: runner.os == 'Windows'
